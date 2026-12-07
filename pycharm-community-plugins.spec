@@ -32,14 +32,14 @@
 %global rpm_spec_file_archive %{rpm_spec_file_name}-%{rpm_spec_file_version}
 
 # https://plugins.jetbrains.com/plugin/7724-docker/versions
-%global docker_integration_version 263.7307.215
-%global docker_integration_id 1212990
+%global docker_integration_version 263.8311.42
+%global docker_integration_id 1225515
 %global docker_integration_name clouds-docker-impl
 %global docker_integration_archive %{docker_integration_name}-%{docker_integration_version}
 
 # https://plugins.jetbrains.com/plugin/164-ideavim/versions
-%global ideavim_version 2.49.0
-%global ideavim_id 1223422
+%global ideavim_version 2.49.1
+%global ideavim_id 1225302
 %global ideavim_name IdeaVIM
 %global ideavim_archive %{ideavim_name}-%{ideavim_version}
 
@@ -62,19 +62,13 @@
 %global ignore_plugin_archive ignore-%{ignore_plugin_version}
 
 # https://plugins.jetbrains.com/plugin/9525--env-files/versions
-%global env_files_version 263.7307.329
-%global env_files_id 1224217
+%global env_files_version 263.8311.214
+%global env_files_id 1233876
 %global env_files_name dotenv
 %global env_files_archive %{env_files_name}-%{env_files_version}
 
-# https://plugins.jetbrains.com/plugin/22282-jetbrains-ai-assistant/versions
-%global ai_assistant_version 263.7307.328
-%global ai_assistant_id 1223801
-%global ai_assistant_name ml-llm
-%global ai_assistant_archive %{ai_assistant_name}-%{ai_assistant_version}
-
 Name:          %{appname}-plugins
-Version:       2026.3.0.1
+Version:       2026.3.1
 Release:       1%{?dist}
 
 Summary:       Plugins for intelligent Python IDE
@@ -90,7 +84,6 @@ Source5:       https://plugins.jetbrains.com/files/6981/%{ini_id}/%{ini_archive}
 Source6:       https://plugins.jetbrains.com/files/7566/%{settings_repository_id}/%{settings_repository_archive}.zip#/%{settings_repository_name}-%{settings_repository_version}.zip
 Source7:       https://plugins.jetbrains.com/files/7495/%{ignore_plugin_id}/%{ignore_plugin_archive}.zip#/%{ignore_plugin_name}-%{ignore_plugin_version}.zip
 Source8:       https://plugins.jetbrains.com/files/9525/%{env_files_id}/%{env_files_archive}.zip#/%{env_files_name}-%{env_files_version}.zip
-Source9:       https://plugins.jetbrains.com/files/22282/%{ai_assistant_id}/%{ai_assistant_archive}.zip#/%{ai_assistant_name}-%{ai_assistant_version}.zip
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
 BuildRequires: javapackages-tools
@@ -117,7 +110,6 @@ Idea Markdown, Intellij Ansible, GitLab integration plugin, etc.
 %setup -q -n %{appname}-%{version} -D -T -a 6
 %setup -q -n %{appname}-%{version} -D -T -a 7
 %setup -q -n %{appname}-%{version} -D -T -a 8
-%setup -q -n %{appname}-%{version} -D -T -a 9
 
 %install
 mkdir -p %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}
@@ -131,7 +123,15 @@ cp -arf ./%{ini_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
 cp -arf ./%{settings_repository_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
 cp -arf ./%{ignore_plugin_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
 cp -arf ./%{env_files_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
-cp -arf ./%{ai_assistant_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
+
+%post
+# PyCharm only recognizes plugins that are included in plugin-classpath.txt
+# Absence of plugin-classpath.txt, makes PyCharm to recognize all plugins on /usr/share/java/pycharm-community/plugins
+%{__mv} %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt.old
+
+%postun
+# Restore plugin-classpath.txt
+%{__mv} %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt.old %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt
 
 %files
 %{_javadir}/%{appname}/%{plugins_dir}/%{repmapper_name}
@@ -142,9 +142,14 @@ cp -arf ./%{ai_assistant_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}
 %{_javadir}/%{appname}/%{plugins_dir}/%{settings_repository_name}
 %{_javadir}/%{appname}/%{plugins_dir}/%{ignore_plugin_name}
 %{_javadir}/%{appname}/%{plugins_dir}/%{env_files_name}
-%{_javadir}/%{appname}/%{plugins_dir}/%{ai_assistant_name}
 
 %changelog
+* Mon Dec 07 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.1-1
+- Docker from 263.7307.215 to 263.8311.42.
+- IdeaVim from 2.49.0 to 2.49.1.
+- .env files from 263.7307.329 to 263.8311.214.
+- Removed JetBrains AI Assistant due its deprecation on January 8, 2027.
+
 * Thu Nov 19 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.0.1-1
 - Docker from 263.7307.117 to 263.7307.215.
 - IdeaVim from 2.48.1 to 2.49.0.
