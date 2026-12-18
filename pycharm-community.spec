@@ -19,7 +19,7 @@
 %global __requires_exclude_from %{_javadir}/%{name}/jbr/.*|%{_javadir}/%{name}/lib/.*|%{_javadir}/%{name}/plugins/.*
 
 Name:          %{appname}-community
-Version:       2026.3.1
+Version:       2026.3.2
 Release:       1%{?dist}
 
 Summary:       Intelligent Python IDE
@@ -80,6 +80,9 @@ rm -rf plugins/{cwm-plugin,cwm-plugin-projector,marketplace,space}
 %else
 find bin -type f -name "*.py" -exec sed -e 's@/usr/bin/env python.*@%{__python3}@g' -i "{}" \;
 %endif
+
+# Disable automatic error reporting.
+env printf '-Dea.auto.report.allowed=false\n' >> bin/pycharm64.vmoptions
 
 %install
 # Installing application...
@@ -143,6 +146,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %doc Install-Linux-tar.txt
 
 %changelog
+* Fri Dec 18 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.2-1
+- Disable automatic error reporting.
+- Update to 2026.3.2
+
 * Mon Dec 07 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.1-1
 - Update to 2026.3.1
 
