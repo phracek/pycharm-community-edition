@@ -32,14 +32,14 @@
 %global rpm_spec_file_archive %{rpm_spec_file_name}-%{rpm_spec_file_version}
 
 # https://plugins.jetbrains.com/plugin/7724-docker/versions
-%global docker_integration_version 263.8311.42
-%global docker_integration_id 1225515
+%global docker_integration_version 263.9005.32
+%global docker_integration_id 1235470
 %global docker_integration_name clouds-docker-impl
 %global docker_integration_archive %{docker_integration_name}-%{docker_integration_version}
 
 # https://plugins.jetbrains.com/plugin/164-ideavim/versions
-%global ideavim_version 2.49.1
-%global ideavim_id 1225302
+%global ideavim_version 2.50.0
+%global ideavim_id 1239039
 %global ideavim_name IdeaVIM
 %global ideavim_archive %{ideavim_name}-%{ideavim_version}
 
@@ -62,13 +62,13 @@
 %global ignore_plugin_archive ignore-%{ignore_plugin_version}
 
 # https://plugins.jetbrains.com/plugin/9525--env-files/versions
-%global env_files_version 263.8311.214
-%global env_files_id 1233876
+%global env_files_version 263.9005.85
+%global env_files_id 1238678
 %global env_files_name dotenv
 %global env_files_archive %{env_files_name}-%{env_files_version}
 
 Name:          %{appname}-plugins
-Version:       2026.3.1
+Version:       2026.3.2
 Release:       1%{?dist}
 
 Summary:       Plugins for intelligent Python IDE
@@ -130,8 +130,10 @@ cp -arf ./%{env_files_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
 %{__mv} %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt.old
 
 %postun
-# Restore plugin-classpath.txt
-%{__mv} %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt.old %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt
+# Restore plugin-classpath.txt when package uninstalled.
+if [ "$1" = 0 ]; then
+    %{__mv} %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt.old %{_javadir}/%{appname}/%{plugins_dir}/plugin-classpath.txt
+fi
 
 %files
 %{_javadir}/%{appname}/%{plugins_dir}/%{repmapper_name}
@@ -144,6 +146,12 @@ cp -arf ./%{env_files_name} %{buildroot}%{_javadir}/%{appname}/%{plugins_dir}/
 %{_javadir}/%{appname}/%{plugins_dir}/%{env_files_name}
 
 %changelog
+* Fri Dec 18 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.2-1
+- Fix restoring plugin-classpath.txt on package upgrade.
+- Docker from 263.8311.42 to 263.9005.32.
+- IdeaVim from 2.49.1 to 2.50.0.
+- .env files from 263.8311.214 to 263.9005.85.
+
 * Mon Dec 07 2026 Elkhan Mammadli <elkhan.mammadli@protonmail.com> - 2026.3.1-1
 - Docker from 263.7307.215 to 263.8311.42.
 - IdeaVim from 2.49.0 to 2.49.1.
